@@ -54,8 +54,6 @@ Processed events are written to PostgreSQL, providing persistent storage for que
 
 Python Producer → Kafka Topic → Spark Structured Streaming → PostgreSQL
 
-
-
 ## 4. Event Schema and Serialization
 
 ### 4.1 Event Structure
@@ -72,7 +70,7 @@ Each event contains:
 | `quantity` | Integer | Number of items ordered |
 | `unit_price` | Decimal | Price per item |
 | `status` | String | Current order status |
-| `timestamp` | String | Event creation timestamp |
+| `timestamp` | ISO 8601 String | Event creation timestamp in UTC |
 
 ### 4.2 JSON Serialization
 
@@ -85,8 +83,6 @@ JSON provides a standardized format for exchanging structured data between indep
 Incoming events must follow the expected schema.
 
 Validation ensures that required fields are present and values conform to their expected data types before further processing.
-
-
 
 ## 5. Kafka Topic Design
 
@@ -106,7 +102,7 @@ Kafka preserves event ordering within individual partitions.
 
 Each event receives an offset representing its position within a partition.
 
-Offsets allow consumers to track their reading progress and resume consumption after interruptions.
+Combined with appropriate checkpointing and recovery configurations, offsets help consumers resume processing after interruptions.
 
 ### 5.4 Consumer Groups
 
@@ -114,5 +110,53 @@ Consumer groups allow multiple consumers to process events from different partit
 
 Within a consumer group, each partition is assigned to at most one consumer at a time.
 
-Spark Structured Streaming acts as the consumer application in this architecture.
+Spark Structured Streaming manages Kafka consumption through its own integration and checkpointing mechanism; its execution should not be assumed to behave exactly like a conventional Kafka consumer group.
 
+## 6. Spark Structured Streaming Design
+
+### 6.1 Processing Engine
+
+Apache Spark Structured Streaming serves as the stream-processing engine of the platform.
+
+It consumes order events from the Kafka `orders` topic and performs distributed data processing.
+
+### 6.2 Streaming DataFrames
+
+The application uses Spark Structured Streaming DataFrames to represent continuously arriving order events.
+
+The Kafka source is read using Spark's `readStream` interface.
+
+### 6.3 Processing Model
+
+The platform uses Spark Structured Streaming's micro-batch processing model.
+
+Incoming events are collected into small batches and processed repeatedly as new data becomes available.
+
+### 6.4 Data Transformations
+
+The processing pipeline performs:
+
+- JSON deserialization.
+- Schema validation.
+- Data type enforcement.
+- Data transformation.
+- Data quality checks.
+- Duplicate-event handling.
+
+### 6.5 Checkpointing and Recovery
+
+Spark checkpointing maintains streaming progress and recovery information.
+
+Checkpointing supports the restoration of streaming queries after failures.
+
+### 6.6 Output Mode
+
+The platform initially adopts the Append output mode to write newly processed order records to the downstream persistence layer.
+
+The output mode will be validated against the streaming operations and sink requirements during implementation.
+
+### 6.7 Distributed Execution
+
+Spark uses a Driver to coordinate application execution and Executors to perform processing tasks.
+
+A Cluster Manager allocates computing resources when a cluster deployment is used.
