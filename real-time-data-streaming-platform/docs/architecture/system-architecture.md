@@ -68,3 +68,65 @@ Processed events are written to PostgreSQL, providing persistent storage for que
 
 Python Producer → Kafka Topic → Spark Structured Streaming → PostgreSQL
 
+
+
+## 4. Event Schema and Serialization
+
+### 4.1 Event Structure
+
+Order events follow a predefined schema to ensure consistency across the data pipeline.
+
+Each event contains:
+
+| Field | Data Type | Description |
+|---|---|---|
+| `order_id` | Integer | Unique order identifier |
+| `customer_id` | Integer | Customer identifier |
+| `product_id` | Integer | Product identifier |
+| `quantity` | Integer | Number of items ordered |
+| `unit_price` | Decimal | Price per item |
+| `status` | String | Current order status |
+| `timestamp` | String | Event creation timestamp |
+
+### 4.2 JSON Serialization
+
+The Python producer generates order events as Python dictionaries and serializes them into JSON before publishing them to Kafka.
+
+JSON provides a standardized format for exchanging structured data between independent components.
+
+### 4.3 Schema Validation
+
+Incoming events must follow the expected schema.
+
+Validation ensures that required fields are present and values conform to their expected data types before further processing.
+
+
+
+## 5. Kafka Topic Design
+
+### 5.1 Topic Structure
+
+The platform uses an Apache Kafka topic named `orders` to organize incoming order events.
+
+The Python producer publishes order events to this topic, while Spark Structured Streaming consumes them.
+
+### 5.2 Partitions
+
+The `orders` topic is divided into partitions to support parallel consumption and improve processing scalability.
+
+Kafka preserves event ordering within individual partitions.
+
+### 5.3 Offsets
+
+Each event receives an offset representing its position within a partition.
+
+Offsets allow consumers to track their reading progress and resume consumption after interruptions.
+
+### 5.4 Consumer Groups
+
+Consumer groups allow multiple consumers to process events from different partitions in parallel.
+
+Within a consumer group, each partition is assigned to at most one consumer at a time.
+
+Spark Structured Streaming acts as the consumer application in this architecture.
+
