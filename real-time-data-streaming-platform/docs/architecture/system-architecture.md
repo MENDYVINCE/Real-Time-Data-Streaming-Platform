@@ -24,21 +24,7 @@ flowchart LR
     E -.-> B
     E -.-> C
     E -.-> D
-
-### Understand the architecture
-
-Three important concepts:
-
-- **Decoupling:** Python doesn't need to communicate directly with Spark.
-- **Asynchronous communication:** Kafka allows producers and consumers to operate independently.
-- **Distributed processing:** Spark can distribute processing workloads across multiple executors.
-
-<text color="success" weight="medium" size="sm">Your task</text>
-
-Add Section 2 and its diagram to GitHub.
-
-Once done, we'll examine the **event lifecycle and data flow** in detail.
-
+```
 
 ## 3. Event Lifecycle and Data Flow
 
