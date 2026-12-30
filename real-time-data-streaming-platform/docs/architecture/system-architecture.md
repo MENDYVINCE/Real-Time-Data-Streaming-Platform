@@ -38,3 +38,33 @@ Three important concepts:
 Add Section 2 and its diagram to GitHub.
 
 Once done, we'll examine the **event lifecycle and data flow** in detail.
+
+
+## 3. Event Lifecycle and Data Flow
+
+### 3.1 Event Production
+
+The Python producer generates structured order events representing customer transactions. Events are serialized into JSON before publication.
+
+### 3.2 Event Ingestion
+
+Apache Kafka receives incoming events and publishes them to designated topics. Events are distributed across partitions to support parallel consumption and scalability.
+
+### 3.3 Stream Processing
+
+Spark Structured Streaming consumes events from Kafka and performs:
+
+- Event deserialization.
+- Schema validation.
+- Data transformation.
+- Data quality checks.
+- Duplicate-event handling.
+
+### 3.4 Data Persistence
+
+Processed events are written to PostgreSQL, providing persistent storage for querying, analysis, and downstream applications.
+
+### 3.5 End-to-End Data Flow
+
+Python Producer → Kafka Topic → Spark Structured Streaming → PostgreSQL
+
